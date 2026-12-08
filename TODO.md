@@ -10,10 +10,15 @@
 - 下一步：脱开再现时先保留现场（rpcd fd/状态、ubusd日志、内存），再对比固件定制的`/usr/libexec/emmc-health-install-mmc`等rpcd reload来源。
 - 观察基线（11-26 10:17，r3升级后约11h）：0.2.2-r3；rpcd PID28513 fd66/deleted0；ubus 48对象，session/uci/luci/luci.netbird齐全；NetBird PID5101，Management/Signal Connected，peers 25/34；watchdog PID28002、agent-update-monitor PID28082在跑；日志无watchdog/rpcd报错。按方案1继续观察数日，期间不主动排查。
 - 巡检判据：`ubus list | wc -l`明显少于48或缺`session`/`luci.netbird`即视为再现；rpcd fd持续上涨（无升级时）另记。
+- 巡检1（12-08 16:05 CST，只读，主机密钥按known_hosts_infra_gateways严格校验，指纹SHA256:p94Eumy5CIIgGIjoSFkvsGCLA615fx1BMpO7eeb8RMA）：未再现。路由器12-02 14:27:08 CST重启（boot_id 5f5aa365-ca78-4f58-88d0-d41d3a2e9c54→e7c51d54-d54e-4cfe-b551-ce6549c5820a），11-26～12-02是否脱开因重启后logread清空无法追溯。新基线：rpcd PID5017（12-02 14:27:16起，连续6天）fd66/deleted0/socket4，ubus48对象、四关键对象齐全；NetBird 12-07 09:02:13重启（PID5101→24268，原因待查），Management/Signal Connected，peers 23/38。每2分钟的`cron.err ... ztn-watchdog.sh`为busybox crond执行记录，非报错。
+- 重启原因（12-08 16:50只读核查）：logread仅存16:13后1020行，无持久syslog/远程日志/pstore，设备内无法定因。①12-02重启：持久的/root/monitor/feishu-connectivity.log（每5分钟）缺14:25一条，14:20仍有记录、boot 14:27:08，即14:20–14:25间宕机或掉电；前后14:00/14:10/14:15/14:35探测失败，但该日志平时也有失败，不能据此定因。②12-07 NetBird重启：WAN口eth0（igc）dmesg 4次Reset adapter（05:04:29、05:06:22、08:39:17、08:58:19），与飞书探测失败时段（05:05、08:30–08:45、08:55）吻合，09:02:13 NetBird重启；末次重协商降为100Mbps Full（现仍100M，carrier_changes 264）。重启触发方未定：/root/ztn-watchdog.sh在status连续失败时restart并发飞书通知（其logger日志已丢），插件watchdog也可能；可查飞书12-07 09:00前后「ZTN watchdog」通知或中央P1样本确认。③/root/monitor/isp-block-probe.sh于12-08 16:46:10被新部署（非本次操作，本次全程只读）。
+- 待本人决定：eth0降速100M与反复复位属物理层（网线/端口/对端/igc驱动），不远程改网卡或重启接口。
+- SSH备注：`~/.ssh/config`对192.168.3.1与192.168.*设`StrictHostKeyChecking no`/`UserKnownHostsFile /dev/null`；巡检须显式`-o StrictHostKeyChecking=yes -o UserKnownHostsFile=~/.ssh/known_hosts_infra_gateways`。是否改config由本人决定。
 - 再现时现场采集顺序（只读，采完再申请restart）：`date`；`ubus list`；`pidof rpcd ubusd`；`cat /proc/<rpcd>/status`、`/proc/<rpcd>/wchan`、`/proc/<rpcd>/stack`（如有）；`ls -l /proc/<rpcd>/fd`计数与`readlink`分类（含socket数）；`cat /proc/<rpcd>/net/unix | wc -l`；同样采ubusd的status/fd；`free`、`cat /proc/meminfo | head`；`logread | grep -v miniupnpd | tail -200`与`dmesg | tail -50`；`ls -la --full-time /usr/libexec/emmc-health-install-mmc`及其调用方近期执行痕迹。
 
 ## [进行中] NBH-19最小P1上线后的剩余现场验收（2026-11-16）
 
+- 12-08更新：武汉12-02 14:27:08 CST重启，boot_id 5f5aa365-ca78-4f58-88d0-d41d3a2e9c54→e7c51d54-d54e-4cfe-b551-ce6549c5820a；按「剩余2」约定，旧boot绑定的LAN证明立即失效（原12-15T14:38:06Z到期作废），不自动续，新证明另批。两SSH key到期时间（12-15T04:07:52Z/04:10:15Z）不变。
 - 原始目标：承接武汉持续诊断，完成真实Linux LAN探针与中央汇总；最小三机凭据交付、SSH限权、中央单轮和通过后启用timer均已完成，完整过程归档TODO-m.md同日完成节，不再重复Create/check/fetch/安装。
 - 当前（2026-11-17只读复核）：P1 timer enabled/active waiting、service success，旧netbird-ha-monitor.timer仍active；武汉node fresh、固定LAN两PASS/fresh，LAN boot仍5f5aa365-ca78-4f58-88d0-d41d3a2e9c54。24小时取证完整，但存在瞬态UNKNOWN，不是持续健康或全站点验收通过。
 - 授权边界：仅最小三机P1；旧netbird-ha-monitor.timer保持active/waiting，owner none/投递0；武汉11保护SHA与PID9497保持，未改agent/路由/ACL/56封锁或计划，不扩大推广。
