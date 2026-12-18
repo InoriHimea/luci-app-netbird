@@ -31,6 +31,7 @@
 ## [进行中] NBH-19最小P1上线后的剩余现场验收（2026-11-16）
 
 - 12-18 wuhan-snapshot续期交付完成：Renew（generation1/kv2/EID 33dea758…/key到期2027-01-17）+Deliver成功。gateway3 .cred已换（18:33）+renewal receipt，service Result=success；中央武汉node恢复fresh=True（COLLECTION_UNAVAILABLE消失）。LAN rdp55/56仍UNKNOWN COLLECTION_FAILED——lan-51160身份尚未续期（旧key 12-15已过期），待lan Renew→Deliver后恢复。
+- 12-18 lan Renew成功（generation1/kv2/EID 1b506f9a…/key到期2027-01-17），GUI Deliver失败：_LAN_SCRIPT read_input的need集漏created_at/expires_at（payload含此两键）→REMOTE_PAYLOAD_INVALID。已修+新增payload schema回归测试（delivery 7项绿）。本地lan attempt已清。本人用diagnose_deliver.py lan-51160完成Deliver（源码已修；GUI包30ef485b的Deliver按钮仍含此bug勿用）。
 - 12-08更新：武汉12-02 14:27:08 CST重启，boot_id 5f5aa365-ca78-4f58-88d0-d41d3a2e9c54→e7c51d54-d54e-4cfe-b551-ce6549c5820a；按「剩余2」约定，旧boot绑定的LAN证明立即失效（原12-15T14:38:06Z到期作废），不自动续，新证明另批。两SSH key到期时间（12-15T04:07:52Z/04:10:15Z）不变。
 - 原始目标：承接武汉持续诊断，完成真实Linux LAN探针与中央汇总；最小三机凭据交付、SSH限权、中央单轮和通过后启用timer均已完成，完整过程归档TODO-m.md同日完成节，不再重复Create/check/fetch/安装。
 - 当前（2026-11-17只读复核）：P1 timer enabled/active waiting、service success，旧netbird-ha-monitor.timer仍active；武汉node fresh、固定LAN两PASS/fresh，LAN boot仍5f5aa365-ca78-4f58-88d0-d41d3a2e9c54。24小时取证完整，但存在瞬态UNKNOWN，不是持续健康或全站点验收通过。
