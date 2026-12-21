@@ -20,6 +20,7 @@
 
 - 12-21 SSH身份续期完成：wuhan-snapshot（EID 33dea758…）与lan-51160（EID 1b506f9a…）均Renew+Deliver成功，key到期2027-01-17；gateway3两.cred已换、service Result=success，中央武汉node fresh=True、external_observer/forward_lookup healthy。工具链与执行证据见TODO-m.md节「P1采集恢复与SSH身份续期（2026-12-09～12-21）」。
 - LAN rdp55/56现UNKNOWN PATH_NOT_ATTESTED（非续期问题）：51.160 attestations仍绑旧boot 5f5aa365且expires_at 2026-12-15T14:38:06Z已过期，武汉现boot e7c51d54；需按阶段2重做新boot路径证明（先eth0物理排查，再本人批准SYN取证），属剩余2/VERIFY独立项。
+- Jira已同步（12-21，非秘密）：NBH-19评论11500、NBH-1评论11600均POST ok且GET确认存在；续期完成+中央node fresh恢复+LAN PATH_NOT_ATTESTED待新boot证明。两 issue保持处理中（剩余现场验收未全部完成）。
 - 12-08更新：武汉12-02 14:27:08 CST重启，boot_id 5f5aa365-ca78-4f58-88d0-d41d3a2e9c54→e7c51d54-d54e-4cfe-b551-ce6549c5820a；按「剩余2」约定，旧boot绑定的LAN证明立即失效（原12-15T14:38:06Z到期作废），不自动续，新证明另批。两SSH key到期时间（12-15T04:07:52Z/04:10:15Z）不变。
 - 原始目标：承接武汉持续诊断，完成真实Linux LAN探针与中央汇总；最小三机凭据交付、SSH限权、中央单轮和通过后启用timer均已完成，完整过程归档TODO-m.md同日完成节，不再重复Create/check/fetch/安装。
 - 当前（2026-11-17只读复核）：P1 timer enabled/active waiting、service success，旧netbird-ha-monitor.timer仍active；武汉node fresh、固定LAN两PASS/fresh，LAN boot仍5f5aa365-ca78-4f58-88d0-d41d3a2e9c54。24小时取证完整，但存在瞬态UNKNOWN，不是持续健康或全站点验收通过。
